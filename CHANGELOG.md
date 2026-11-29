@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v1.12.6] - 2026-11-29
+### Removed
+* Deprecated check of Homebridge API `version`.
+### Changed
+* Updated dependencies to latest versions.
+
 ## [v1.12.5] - 2026-11-20
 ### Added
 * Experimental feature flag `Quieter Delayed Initialisation` increases interval between "Waiting for N feature(s) to finish initialising" messages from 5 minutes to 1 hour. (#412)
@@ -1012,7 +1018,9 @@ All notable changes to this project will be documented in this file.
 
 Copyright © 2019-2026 Alexander Thoukydides
 
-[Unreleased]:       https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.5...HEAD
+[Unreleased]:       https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.6...HEAD
+[v1.12.6]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.5...v1.12.6
+[v1.12.5]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.4...v1.12.5
 [v1.12.5]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.4...v1.12.5
 [v1.12.4]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.3...v1.12.4
 [v1.12.3]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.2...v1.12.3
