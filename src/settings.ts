@@ -23,9 +23,6 @@ export const PLUGIN_NAME    = PACKAGE.name;
 export const PLATFORM_NAME  = PACKAGE.displayName;
 export const PLUGIN_VERSION = PACKAGE.version;
 
-// Required Homebridge API version
-export const REQUIRED_HOMEBRIDGE_API = '^2.7';
-
 // Required Homebridge Accessory Protocol version
 export const REQUIRED_HOMEBRIDGE_HAP = '>=0.9.0';
 

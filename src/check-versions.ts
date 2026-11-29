@@ -6,7 +6,6 @@ import { API } from 'homebridge';
 import semver from 'semver';
 
 import { ENGINES, PLUGIN_NAME, PLUGIN_VERSION,
-         REQUIRED_HOMEBRIDGE_API,
          REQUIRED_HOMEBRIDGE_HAP} from './settings.js';
 import { LoggerLike } from './logger.js';
 
@@ -17,7 +16,6 @@ export function checkDependencyVersions(log: LoggerLike, hb: API): void {
         [PLUGIN_NAME,       PLUGIN_VERSION,             undefined              ],
         ['Node.js',         process.versions.node,      ENGINES.node           ],
         ['Homebridge',      hb.serverVersion,           ENGINES.homebridge     ],
-        ['Homebridge API',  hb.version,                 REQUIRED_HOMEBRIDGE_API],
         ['Homebridge HAP',  hb.hap.HAPLibraryVersion(), REQUIRED_HOMEBRIDGE_HAP]
     ];
 
