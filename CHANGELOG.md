@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v1.12.7] - 2026-12-21
+### Added
+* **Freezer/FridgeFreezer/Refrigerator:** Added control of interior lighting theater mode. (#415)
+### Changed
+* Updated dependencies to latest versions.
+
 ## [v1.12.6] - 2026-11-29
 ### Removed
 * Deprecated check of Homebridge API `version`.
@@ -1018,7 +1024,8 @@ All notable changes to this project will be documented in this file.
 
 Copyright © 2019-2026 Alexander Thoukydides
 
-[Unreleased]:       https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.6...HEAD
+[Unreleased]:       https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.7...HEAD
+[v1.12.7]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.6...v1.12.7
 [v1.12.6]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.5...v1.12.6
 [v1.12.5]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.4...v1.12.5
 [v1.12.5]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.4...v1.12.5
