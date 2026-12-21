@@ -1060,8 +1060,8 @@ export interface SettingValues {
     'Cooking.Common.Setting.Lighting'?:                                             boolean;
     'Cooking.Common.Setting.LightingBrightness'?:                                   number;
     'Cooking.Hob.Setting.Ventilation'?:                                             Ventilation;
-    'Cooking.Hood.Setting.ColorTemperaturePercent'?:                                number;
     'Cooking.Hood.Setting.ColorTemperature'?:                                       ColorTemperature;
+    'Cooking.Hood.Setting.ColorTemperaturePercent'?:                                number;
     'Cooking.Oven.Setting.SabbathMode'?:                                            boolean;
     'LaundryCare.Washer.Setting.IDos1BaseLevel'?:                                   number;
     'LaundryCare.Washer.Setting.IDos2BaseLevel'?:                                   number;
@@ -1083,6 +1083,7 @@ export interface SettingValues {
     'Refrigeration.Common.Setting.Light.External.Brightness'?:                      number;
     'Refrigeration.Common.Setting.Light.External.Power'?:                           boolean;
     'Refrigeration.Common.Setting.Light.Internal.Brightness'?:                      number;
+    'Refrigeration.Common.Setting.Light.Internal.EnableTheaterMode'?:               boolean; // (undocumented)
     'Refrigeration.Common.Setting.Light.Internal.Power'?:                           boolean;
     'Refrigeration.Common.Setting.SabbathMode'?:                                    boolean;
     'Refrigeration.Common.Setting.VacationMode'?:                                   boolean;

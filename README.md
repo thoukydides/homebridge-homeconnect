@@ -190,7 +190,7 @@ Apple's Home app does not support all of the features of this plugin. Some [thir
     <img align="right" height="100px" src="https://raw.githubusercontent.com/thoukydides/homebridge-homeconnect/refs/heads/master/src/homebridge-ui/public/images/icon-refrigerator.svg">
     <img align="right" height="100px" src="https://raw.githubusercontent.com/thoukydides/homebridge-homeconnect/refs/heads/master/src/homebridge-ui/public/images/icon-fridgefreezer.svg">
     <img align="right" height="100px" src="https://raw.githubusercontent.com/thoukydides/homebridge-homeconnect/refs/heads/master/src/homebridge-ui/public/images/icon-freezer.svg">
-    * Set freezer/refrigerator super, eco, sabbath, refrigerator vacation, refrigerator fresh, and ice dispenser modes.
+    * Set freezer/refrigerator super, eco, sabbath, refrigerator vacation, refrigerator fresh, ice dispenser, and theatre lighting modes.
     * Switch interior/exterior light on/off and change brightness.
     * Open the door.
     * Control child lock.

@@ -29,16 +29,17 @@ function HasCoolingModes<TBase extends Constructor<ApplianceBase>>(Base: TBase) 
             // Add events for all types of cooling appliance
 
             // Freezer / FridgeFreezer
-            this.hasMode('Refrigeration.FridgeFreezer.Setting.SuperModeFreezer',        'Freezer Super Mode');
-            this.hasMode('Refrigeration.Common.Setting.Dispenser.Enabled',              'Ice Dispenser');
+            this.hasMode('Refrigeration.FridgeFreezer.Setting.SuperModeFreezer',            'Freezer Super Mode');
+            this.hasMode('Refrigeration.Common.Setting.Dispenser.Enabled',                  'Ice Dispenser');
             // FridgeFreezer / Refrigerator
-            this.hasMode('Refrigeration.FridgeFreezer.Setting.SuperModeRefrigerator',   'Refrigerator Super Mode');
-            this.hasMode('Refrigeration.Common.Setting.VacationMode',                   'Vacation Mode');
-            this.hasMode('Refrigeration.Common.Setting.FreshMode',                      'Fresh Mode');
+            this.hasMode('Refrigeration.FridgeFreezer.Setting.SuperModeRefrigerator',       'Refrigerator Super Mode');
+            this.hasMode('Refrigeration.Common.Setting.VacationMode',                       'Vacation Mode');
+            this.hasMode('Refrigeration.Common.Setting.FreshMode',                          'Fresh Mode');
             // Freezer / FridgeFreezer / Refrigerator
-            this.hasMode('Refrigeration.Common.Setting.EcoMode',                        'Eco Mode');
+            this.hasMode('Refrigeration.Common.Setting.EcoMode',                            'Eco Mode');
+            this.hasMode('Refrigeration.Common.Setting.Light.Internal.EnableTheaterMode',   'Theater Lighting Mode');
             // Freezer / FridgeFreezer / Refrigerator / WineCooler
-            this.hasMode('Refrigeration.Common.Setting.SabbathMode',                    'Sabbath Mode');
+            this.hasMode('Refrigeration.Common.Setting.SabbathMode',                        'Sabbath Mode');
         }
     };
 }
@@ -54,20 +55,20 @@ function HasCoolingDoors<TBase extends Constructor<ApplianceBase>>(Base: TBase) 
             // Add doors for all types of FridgeFreezer/Refrigerator appliance
 
             // Freezer / FridgeFreezer
-            this.hasDoor('Refrigeration.Common.Status.Door.Freezer',                    'Freezer Door');
+            this.hasDoor('Refrigeration.Common.Status.Door.Freezer',                        'Freezer Door');
             // FridgeFreezer
-            this.hasDoor('Refrigeration.Common.Status.Door.FlexCompartment',            'Flex Compartment Door');
+            this.hasDoor('Refrigeration.Common.Status.Door.FlexCompartment',                'Flex Compartment Door');
             // FridgeFreezer / Refrigerator
-            this.hasDoor('Refrigeration.Common.Status.Door.BottleCooler',               'Bottle Cooler Door');
-            this.hasDoor('Refrigeration.Common.Status.Door.ChillerCommon',              'Chiller Common Door');
-            this.hasDoor('Refrigeration.Common.Status.Door.Chiller',                    'Chiller Door');
-            this.hasDoor('Refrigeration.Common.Status.Door.ChillerLeft',                'Chiller Left Door');
-            this.hasDoor('Refrigeration.Common.Status.Door.ChillerRight',               'Chiller Right Door');
-            this.hasDoor('Refrigeration.Common.Status.Door.Refrigerator',               'Refrigerator Door');
-            this.hasDoor('Refrigeration.Common.Status.Door.Refrigerator2',              'Refrigerator Door 2');
-            this.hasDoor('Refrigeration.Common.Status.Door.Refrigerator3',              'Refrigerator Door 3');
+            this.hasDoor('Refrigeration.Common.Status.Door.BottleCooler',                   'Bottle Cooler Door');
+            this.hasDoor('Refrigeration.Common.Status.Door.ChillerCommon',                  'Chiller Common Door');
+            this.hasDoor('Refrigeration.Common.Status.Door.Chiller',                        'Chiller Door');
+            this.hasDoor('Refrigeration.Common.Status.Door.ChillerLeft',                    'Chiller Left Door');
+            this.hasDoor('Refrigeration.Common.Status.Door.ChillerRight',                   'Chiller Right Door');
+            this.hasDoor('Refrigeration.Common.Status.Door.Refrigerator',                   'Refrigerator Door');
+            this.hasDoor('Refrigeration.Common.Status.Door.Refrigerator2',                  'Refrigerator Door 2');
+            this.hasDoor('Refrigeration.Common.Status.Door.Refrigerator3',                  'Refrigerator Door 3');
             // WineCooler
-            this.hasDoor('Refrigeration.Common.Status.Door.WineCompartment',            'Wine Compartment Door');
+            this.hasDoor('Refrigeration.Common.Status.Door.WineCompartment',                'Wine Compartment Door');
         }
     };
 }
@@ -85,8 +86,8 @@ export class ApplianceFreezer extends
         super(...args);
 
         // Add Freezer events
-        this.hasEvent('Refrigeration.FridgeFreezer.Event.DoorAlarmFreezer',             'Freezer Door Alarm');
-        this.hasEvent('Refrigeration.FridgeFreezer.Event.TemperatureAlarmFreezer',      'Freezer Temperature Alarm');
+        this.hasEvent('Refrigeration.FridgeFreezer.Event.DoorAlarmFreezer',                 'Freezer Door Alarm');
+        this.hasEvent('Refrigeration.FridgeFreezer.Event.TemperatureAlarmFreezer',          'Freezer Temperature Alarm');
     }
 }
 
@@ -103,9 +104,9 @@ export class ApplianceFridgeFreezer extends
         super(...args);
 
         // Add FridgeFreezer events
-        this.hasEvent('Refrigeration.FridgeFreezer.Event.DoorAlarmFreezer',             'Freezer Door Alarm');
-        this.hasEvent('Refrigeration.FridgeFreezer.Event.DoorAlarmRefrigerator',        'Refrigerator Door Alarm');
-        this.hasEvent('Refrigeration.FridgeFreezer.Event.TemperatureAlarmFreezer',      'Freezer Temperature Alarm');
+        this.hasEvent('Refrigeration.FridgeFreezer.Event.DoorAlarmFreezer',                 'Freezer Door Alarm');
+        this.hasEvent('Refrigeration.FridgeFreezer.Event.DoorAlarmRefrigerator',            'Refrigerator Door Alarm');
+        this.hasEvent('Refrigeration.FridgeFreezer.Event.TemperatureAlarmFreezer',          'Freezer Temperature Alarm');
     }
 }
 
@@ -122,7 +123,7 @@ export class ApplianceRefrigerator extends
         super(...args);
 
         // Add Fridge events
-        this.hasEvent('Refrigeration.FridgeFreezer.Event.DoorAlarmRefrigerator',        'Refrigerator Door Alarm');
+        this.hasEvent('Refrigeration.FridgeFreezer.Event.DoorAlarmRefrigerator',            'Refrigerator Door Alarm');
     }
 }
 
