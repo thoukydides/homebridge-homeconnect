@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v1.12.8] - 2026-12-22
+### Added
+* **Freezer/FridgeFreezer/Refrigerator/WineCooler:** Changed default for new installations to enable separate `Door` services for each supported door type instead of a single composite. (#416)
+### Changed
+* Updated dependencies to latest versions.
+
 ## [v1.12.7] - 2026-12-21
 ### Added
 * **Freezer/FridgeFreezer/Refrigerator:** Added control of interior lighting theater mode. (#415)
@@ -1024,7 +1030,8 @@ All notable changes to this project will be documented in this file.
 
 Copyright © 2019-2026 Alexander Thoukydides
 
-[Unreleased]:       https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.7...HEAD
+[Unreleased]:       https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.8...HEAD
+[v1.12.8]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.7...v1.12.8
 [v1.12.7]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.6...v1.12.7
 [v1.12.6]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.5...v1.12.6
 [v1.12.5]:          https://github.com/thoukydides/homebridge-homeconnect/compare/v1.12.4...v1.12.5
