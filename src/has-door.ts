@@ -32,8 +32,20 @@ export function HasDoor<TBase extends Constructor<ApplianceBase>>(Base: TBase, h
 
         // Asynchronous initialisation
         async initHasDoor(): Promise<void> {
+            // Add services for individual doors that are supported and enabled
+            await this.device.waitConnected(true);
+            let defaultComposite = true;
+            for (const [key, name] of Object.entries(this.doors) as [DoorStatusKey, string][]) {
+                if (this.device.getItem(key) !== undefined) {
+                    defaultComposite = false;
+                    if (this.hasOptionalFeature('Door', name, 'Doors', true)) {
+                        this.doorService[key] = this.addDoor(key, name, `door ${name}`);
+                    }
+                }
+            }
+
             // Check whether a single appliance door should be supported
-            if (this.hasOptionalFeature('Door', 'Door', 'Doors')) {
+            if (this.hasOptionalFeature('Door', 'Door', 'Doors', defaultComposite)) {
                 // Add the door
                 const service = this.addDoor('BSH.Common.Status.DoorState', 'Door');
                 this.doorService['BSH.Common.Status.DoorState'] = service;
@@ -53,15 +65,6 @@ export function HasDoor<TBase extends Constructor<ApplianceBase>>(Base: TBase, h
 
                     // Add open and/or partly open door support as appropriate
                     this.addDoorControl(service, supportsOpen, supportsPartly);
-                }
-            }
-
-            // Add services for additional doors that are supported and enabled
-            await this.device.waitConnected(true);
-            for (const [key, name] of Object.entries(this.doors) as [DoorStatusKey, string][]) {
-                if (this.device.getItem(key) !== undefined
-                    && this.hasOptionalFeature('Door', name, 'Doors', false)) {
-                    this.doorService[key] = this.addDoor(key, name, `door ${name}`);
                 }
             }
         }
