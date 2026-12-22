@@ -101,14 +101,14 @@
         "copyfiles": "^2.4.1",
         "eslint": "^10.17.0",
         "esmify": "^2.1.1",
-        "globals": "^17.15.0",
+        "globals": "^17.15.1",
         "homebridge": "^2.6.0",
         "nodemon": "^3.1.14",
         "rimraf": "^6.1.6",
         "ts-interface-builder": "^0.3.3",
         "tsx": "^4.23.16",
         "typescript": "npm:@typescript/typescript6@^6.0.2",
-        "typescript-eslint": "^8.76.0"
+        "typescript-eslint": "^8.77.0"
     },
     "overrides": {
         "typescript-eslint": {
