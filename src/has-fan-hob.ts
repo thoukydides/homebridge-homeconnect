@@ -100,7 +100,7 @@ export function HasFanHob<TBase extends Constructor<ApplianceBase>>(Base: TBase)
             const { INACTIVE, BLOWING_AIR } = this.Characteristic.CurrentFanState;
 
             // Add a fan (v2) service for the hob ventilation
-            this.fanService = this.makeService(this.Service.Fanv2, 'Fan');
+            this.fanService = this.makeService(this.Service.Fanv2, 9, 'Fan');
 
             // Add the fan state characteristics
             const activeCharacteristic          = this.fanService.getCharacteristic(this.Characteristic.Active);

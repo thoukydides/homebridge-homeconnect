@@ -52,7 +52,7 @@ export function HasModes<TBase extends Constructor<ApplianceBase>>(Base: TBase, 
         // Add a switch for a mode setting
         addModeSwitch(key: SettingKey, name: string): Service {
             // Add a switch service for this mode setting
-            const service = this.makeService(this.Service.Switch, name, `${prefix} ${name}`);
+            const service = this.makeService(this.Service.Switch, 3, name, `${prefix} ${name}`);
             const onCharacteristic = service.getCharacteristic(this.Characteristic.On);
 
             // Update from HomeKit to Home Connect

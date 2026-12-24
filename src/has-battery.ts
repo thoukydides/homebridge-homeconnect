@@ -22,7 +22,7 @@ export function HasBattery<TBase extends Constructor<ApplianceBase>>(Base: TBase
             super(...args as ConstructorParameters<TBase>);
 
             // Add a battery service
-            this.batteryService = this.makeService(this.Service.Battery, 'Battery');
+            this.batteryService = this.makeService(this.Service.Battery, 2, 'Battery');
 
             // Update the battery level (and low battery status)
             const { BATTERY_LEVEL_NORMAL, BATTERY_LEVEL_LOW } = this.Characteristic.StatusLowBattery;

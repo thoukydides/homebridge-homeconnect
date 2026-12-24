@@ -58,7 +58,7 @@ export function HasFanHood<TBase extends Constructor<ApplianceBase>>(Base: TBase
             super(...args as ConstructorParameters<TBase>);
 
             // Add a fan (v2) service (instead of the usual HasActive service)
-            this.activeService = this.makeService(this.Service.Fanv2, 'Fan');
+            this.activeService = this.makeService(this.Service.Fanv2, 9, 'Fan');
 
             // Continue initialisation asynchronously
             this.asyncInitialise('Fan', this.initHasFan());
@@ -197,7 +197,7 @@ export function HasFanHood<TBase extends Constructor<ApplianceBase>>(Base: TBase
         // Add a boost switch
         addFanBoost(updateHC: (value?: UpdateFanHCValue) => Promise<void>): Service {
             // Add a switch service for the boost option
-            const service = this.makeService(this.Service.Switch, 'Boost', 'boost');
+            const service = this.makeService(this.Service.Switch, 8, 'Boost', 'boost');
             const onCharacteristic = service.getCharacteristic(this.Characteristic.On);
 
             // Update from HomeKit to Home Connect

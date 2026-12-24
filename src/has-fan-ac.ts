@@ -69,7 +69,7 @@ export function HasFanAC<TBase extends Constructor<ApplianceBase>>(Base: TBase) 
             super(...args as ConstructorParameters<TBase>);
 
             // Add a fan (v2) service (instead of the usual HasActive service)
-            this.activeService = this.makeService(this.Service.Fanv2, 'Fan');
+            this.activeService = this.makeService(this.Service.Fanv2, 9, 'Fan');
 
             // Continue initialisation asynchronously
             this.asyncInitialise('FanAC', this.initHasFanAC());
@@ -161,7 +161,7 @@ export function HasFanAC<TBase extends Constructor<ApplianceBase>>(Base: TBase) 
 
         // Add a thermostat
         addThermostat(updateHC: (value?: UpdateFanACHCValue) => Promise<void>): Service {
-            const service = this.makeService(this.Service.Thermostat, 'Thermostat');
+            const service = this.makeService(this.Service.Thermostat, 8, 'Thermostat');
 
             // Determine the superset of supported program options
             const getTemperatureConstraint = (key: keyof ConstraintsNumber): number[] =>

@@ -21,7 +21,7 @@ export function HasActive<TBase extends Constructor<ApplianceBase>>(Base: TBase)
             if (!this.hasOptionalFeature('Switch', 'Active Program')) return;
 
             // Create a Switch service for the active program
-            this.activeService = this.makeService(this.Service.Switch, 'Active Program', 'active');
+            this.activeService = this.makeService(this.Service.Switch, 7, 'Active Program', 'active');
 
             // Make On characteristic read-only unless programs can be controlled
             this.activeService.getCharacteristic(this.Characteristic.On)

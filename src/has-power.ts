@@ -25,8 +25,7 @@ export function HasPower<TBase extends Constructor<ApplianceBase>>(Base: TBase) 
             if (!this.hasOptionalFeature('Switch', 'Power')) return;
 
             // Add power Switch service to host the appliance's main characteristics
-            this.powerService = this.makeService(this.Service.Switch, 'Power', 'power');
-            this.powerService.setPrimaryService(true);
+            this.powerService = this.makeService(this.Service.Switch, 10, 'Power', 'power');
 
             // Add a characteristic for the power state, initially read-only
             this.powerService.getCharacteristic(this.Characteristic.On)

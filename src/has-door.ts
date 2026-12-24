@@ -77,7 +77,7 @@ export function HasDoor<TBase extends Constructor<ApplianceBase>>(Base: TBase, h
         // Add a door
         addDoor(key: DoorStatusKey, name: string, subtype?: string): Service {
             // Create a Door service for this door
-            const service = this.makeService(this.Service.Door, name, subtype);
+            const service = this.makeService(this.Service.Door, 5, name, subtype);
 
             // The door starts stationary
             const { STOPPED } = this.Characteristic.PositionState;

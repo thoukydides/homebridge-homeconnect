@@ -216,7 +216,7 @@ export function HasLight<TBase extends Constructor<ApplianceBase>>(Base: TBase, 
         // Add a light
         addLight(type: string, settings: LightSettings): Service {
             // Add a Lightbulb service
-            const service = this.makeService(this.Service.Lightbulb, type, type);
+            const service = this.makeService(this.Service.Lightbulb, 4, type, type);
 
             // Control the light
             const updateHC = this.makeSerialisedObject<UpdateLightHCValue>(

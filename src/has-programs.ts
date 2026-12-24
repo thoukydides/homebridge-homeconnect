@@ -570,7 +570,7 @@ export function HasPrograms<TBase extends Constructor<ApplianceBase & { activeSe
         // Add a single program
         addProgram({ name, key, selectonly, options }: CheckedProgramConfig, updateProgramHC: UpdateProgramHC): Service {
             // Add a switch service for this program
-            const service = this.makeService(this.Service.Switch, name, `program v2 ${name}`);
+            const service = this.makeService(this.Service.Switch, 6, name, `program v2 ${name}`);
             const onCharacteristic = service.getCharacteristic(this.Characteristic.On);
 
             // Either select the program, or start/stop the active program

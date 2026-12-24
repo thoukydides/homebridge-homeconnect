@@ -74,7 +74,7 @@ export function HasEvents<TBase extends Constructor<ApplianceBase>>(Base: TBase)
         // Create a programmable switch service for an event
         addProgrammableSwitchService({event, name}: EventDescription): Service {
             // Create the programmable switch service
-            const service = this.makeService(this.Service.StatelessProgrammableSwitch, name, event);
+            const service = this.makeService(this.Service.StatelessProgrammableSwitch, 1, name, event);
             const SINGLE = this.Characteristic.ProgrammableSwitchEvent.SINGLE_PRESS;
             service.getCharacteristic(this.Characteristic.ProgrammableSwitchEvent)
                 .setProps({ minValue: SINGLE, maxValue: SINGLE, validValues: [SINGLE] });
@@ -105,7 +105,7 @@ export function HasEvents<TBase extends Constructor<ApplianceBase>>(Base: TBase)
         // Create a label service (required when there are multiple events)
         addLabelService(): Service {
             // Create a label service
-            const labelService = this.makeService(this.Service.ServiceLabel, 'Events');
+            const labelService = this.makeService(this.Service.ServiceLabel, 0, 'Events');
             labelService.updateCharacteristic(
                 this.Characteristic.ServiceLabelNamespace,
                 this.Characteristic.ServiceLabelNamespace.ARABIC_NUMERALS);

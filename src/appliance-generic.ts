@@ -59,6 +59,7 @@ export class ApplianceBase {
     // Accessory services
     readonly accessoryInformationService: Service;
     readonly obsoleteServices; // (removed after async initialisation)
+    priorityServiceCandidate?:  { service: Service, priority: number };
 
     // Has a HAP status error been returned due to appliance disconnection
     disconnectedHapStatusError = false;
@@ -181,6 +182,9 @@ export class ApplianceBase {
         // Delete any obsolete services
         this.cleanupServices();
 
+        // Select a primary service
+        this.setPrimaryService();
+
         // Save the accessory to disk so that name or service changes persist
         this.platform.hb.updatePlatformAccessories([this.accessory]);
 
@@ -189,7 +193,7 @@ export class ApplianceBase {
     }
 
     // Get or add a service
-    makeService(serviceConstructor: ServiceConstructor, suffix = '', subtype?: string): Service {
+    makeService(serviceConstructor: ServiceConstructor, priority = 0, suffix = '', subtype?: string): Service {
         // Check whether the service already exists
         let service = subtype
                       ? this.accessory.getServiceById(serviceConstructor, subtype)
@@ -208,8 +212,25 @@ export class ApplianceBase {
         // Add a Configured Name characteristic if a custom name was supplied
         if (suffix.length) this.serviceNames.addConfiguredName(service, suffix, subtype);
 
+        // Check whether this is a better candidate for the primary service
+        if (!this.priorityServiceCandidate
+            || this.priorityServiceCandidate.priority < priority
+            || (this.priorityServiceCandidate.priority === priority
+                && service.displayName < this.priorityServiceCandidate.service.displayName)) {
+            this.priorityServiceCandidate = { service, priority };
+        }
+
         // Return the service
         return service;
+    }
+
+    // Select a primary service
+    setPrimaryService(): void {
+        // Preserve any existing primary service if it is still present
+        if ([...this.accessory.services].some(service => service.isPrimaryService)) return;
+
+        // If a priority service has been selected then make it the primary
+        this.priorityServiceCandidate?.service.setPrimaryService(true);
     }
 
     // Check and tidy services after the accessory has been configured
