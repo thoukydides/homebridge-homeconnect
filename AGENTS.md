@@ -17,45 +17,47 @@ Do **NOT**:
 
 ```
 homebridge-homeconnect/
-├── bin/                        # Developer/CI scripts (run with tsx, not compiled)
+├── bin/                        # Developer/CI scripts (run with tsx, not compiled) — see bin/AGENTS.md
 │   ├── test-startup.ts         # npm run test — live API startup test
 │   ├── ts-interface-post.ts    # Post-processes ts-interface-builder output → src/ti/*.ts
-│   ├── issue-api-keys.ts       # GitHub Actions helper (issue triage)
+│   ├── issue-api-keys.ts       # Audit 'api keys/values' issues against src/api-value-types.ts (+ CI triage)
 │   └── tsconfig.json           # tsconfig for bin/ (noEmit, checkJs)
 ├── src/                        # Main plugin source
 │   ├── index.ts                # Homebridge entry point
-│   ├── platform.ts             # HomeConnectPlatform (DynamicPlatformPlugin)
+│   ├── platform.ts             # HomeConnectPlatform (DynamicPlatformPlugin); contains the appliance factory map
 │   ├── homeconnect-device.ts   # Per-appliance API wrapper / event emitter
 │   ├── appliance-generic.ts    # ApplianceBase class + ApplianceGeneric (= HasPower(ApplianceBase))
 │   ├── appliance-cooking.ts    # Cooking appliance classes
-│   ├── appliance-cleaning.ts   # Cleaning appliance classes
+│   ├── appliance-cleaning.ts   # Cleaning appliance classes (incl. shared ApplianceLaundry base)
 │   ├── appliance-cooling.ts    # Cooling appliance classes
 │   ├── has-*.ts                # Mixin functions (one capability per file)
 │   ├── api*.ts                 # Home Connect REST/SSE API client layer
+│   ├── api-value-types.ts      # API key/value type definitions (feeds ts-interface-builder AND bin/issue-api-keys.ts)
+│   ├── api-value.log.ts        # Detects unrecognised API keys/values → generates a GitHub issue report
 │   ├── *-types.ts              # TypeScript type definitions (also used by ts-interface-builder)
-│   ├── config-types.ts         # Plugin configuration types
+│   ├── config-types.ts         # Plugin configuration types (add new config fields here)
 │   ├── settings.ts             # Constants (plugin/platform name, defaults)
 │   ├── logger.ts               # PrefixLogger (wraps Homebridge Logger)
 │   ├── persist-cache.ts        # node-persist wrapper with TTL
 │   ├── serialised.ts           # Coalescing/serialising async operations
 │   ├── service-name.ts         # HomeKit service naming helpers
-│   ├── utils.ts                # General utilities
-│   ├── log-error.ts            # Error logging helpers
+│   ├── utils.ts                # General utilities (assertIsDefined, formatList, ...)
+│   ├── log-error.ts            # detached() / logError() helpers
 │   ├── check-versions.ts       # Dependency version checks at startup
 │   ├── ti/                     # Auto-generated runtime type checkers (ts-interface-builder output + post-processed wrappers)
 │   ├── homebridge-ui/          # Custom Homebridge UI server + client
 │   │   ├── server.ts           # UI server entry point
-│   │   ├── schema.ts           # Dynamic config schema generation
+│   │   ├── schema.ts           # Dynamic config schema generation (the real schema lives here)
 │   │   ├── schema-data.ts      # Schema data model
-│   │   └── public/             # Browser-side UI (compiled separately, bundled with browserify)
+│   │   └── public/             # Browser-side UI (own tsconfig, bundled with browserify) — see public/AGENTS.md
 │   ├── mock/                   # Mock appliances for testing without live API
 │   └── tsconfig.json           # tsconfig for src/ (compiles to dist/)
 ├── dist/                       # Compiled output (git-ignored, created by npm run build)
 ├── .devcontainer/              # VS Code dev container config (includes Homebridge config)
 ├── .github/
 │   ├── workflows/              # CI: build, lint, test, release, npm publish
-│   └── prompts/                # GitHub Copilot / AI prompts for issue triage
-├── config.schema.json          # Homebridge UI static config schema
+│   └── prompts/                # AI issue-triage guidance (issue-quality-guidance.md, issue-api-keys-*.prompt.yml)
+├── config.schema.json          # Thin static stub; the real schema is generated at runtime by src/homebridge-ui/schema.ts
 ├── eslint.config.mjs           # ESLint flat config (dynamically detects mixin names)
 ├── nodemon.json                # Watch config for npm run watch
 ├── CHANGELOG.md                # Keep-a-Changelog format; updated manually before each release
@@ -76,7 +78,7 @@ CloudAPI (api.ts)
        └─ ApplianceBase (appliance-generic.ts)
             ├─ Owns the HomeKit PlatformAccessory
             ├─ Composed with HasXxx mixins (has-*.ts) for each capability
-            └─ Exposes helpers: getCached, makeSerialised, onSet*, asyncInitialise
+            └─ Exposes helpers: getCached, makeSerialised, onSet*, hasOptionalFeature, makeService, asyncInitialise
 ```
 
 ### API Scopes
@@ -91,6 +93,21 @@ All API calls are gated by OAuth scopes. The `HomeConnectDevice` `requireXxx()` 
 | `IdentifyAppliance` | `requireIdentify()` | Read appliance metadata |
 
 Use `this.device.hasScope('Control')` (not `requireControl()`) for conditional logic; use `requireXxx()` only immediately before an API call. Note that `hasScope` also accepts appliance-type-prefixed scopes (e.g. `'Oven-Control'`).
+
+### `ApplianceBase` helper methods
+
+Most appliance behaviour is built on a small set of `ApplianceBase` helpers (in `appliance-generic.ts`). Use these rather than reimplementing:
+
+| Method | Purpose |
+|---|---|
+| `makeService(ctor, priority?, suffix?, subtype?)` | Get-or-add a HomeKit `Service`; returns the existing one if already present. |
+| `hasOptionalFeature(service, name, group?, enableByDefault?)` | Gate a capability on the per-appliance `features` config and register it in the UI schema. Call early in the constructor, e.g. `if (!this.hasOptionalFeature('Switch', 'Power')) return;`. |
+| `asyncInitialise(name, promise)` | Register an async initialisation task. Called from constructors; all tasks are awaited (with progress logging) by `waitAsyncInitialisation()`. |
+| `getCached(key, operation)` | Run `operation` once when connected and cache the result in node-persist (stored as `Appliance <key>`). Serialised per key; falls back to an expired entry on failure. `key` must be **stable** and **unique** per operation. |
+| `makeSerialised(op, default?)` / `makeSerialisedObject(op)` | Coalesce rapid HomeKit characteristic updates into a single debounced API call. |
+| `onSetBoolean/onSetNumber/onSetString(char, handler)` | Typed `onSet` wrapper. On error it logs, restores the previous value (when connected, or with 'Disconnected as Off'), and throws HAP `-70412` (connected) or `-70402` (disconnected). |
+| `onGet(char)` | Returns the stored value when connected, else throws HAP `-70402`. Auto-attached to every characteristic via `registerDisconnectedOnGet()` unless 'Disconnected as Off' is enabled. |
+| `unregister()` | Stop tracking an appliance; called by the platform when an appliance is removed. |
 
 ### `getCached` Pattern
 
@@ -125,7 +142,7 @@ Use `this.device.hasScope('Control')` (not `requireControl()`) for conditional l
 - Unused variables: error, except parameters prefixed `_`.
 
 ### Architecture Patterns
-- **Mixin pattern** for appliance capabilities: each `has-*.ts` file exports a single mixin function `HasXxx<TBase extends Constructor<ApplianceBase>>(Base: TBase)` returning an anonymous class. Appliance classes in `appliance-*.ts` compose these mixins. The mixin file **must** be named `has-<capability>.ts` — `eslint.config.mjs` detects mixin names by scanning for this pattern and exempts their return types from the explicit-return-type rule.
+- **Mixin pattern** for appliance capabilities: each `has-*.ts` file exports a single mixin function `HasXxx<TBase extends Constructor<ApplianceBase>>(Base: TBase)` returning an anonymous class. Appliance classes in `appliance-*.ts` compose these mixins. The mixin file **must** be named `has-<capability>.ts`. **ESLint only exempts a mixin's return type if its first generic parameter is named `TBase`** — `eslint.config.mjs` matches `function Name<TBase` / `const Name = <TBase` in files matching `^(appliance|has)-*.ts` and adds the detected names to the `explicit-function-return-type` allow-list. Renaming the type parameter reintroduces the return-type error.
 - **Mixin constructor pattern**: the mixin class constructor must call `super(...args as ConstructorParameters<TBase>)` and register async work as `this.asyncInitialise('Name', this.initHasXxx())` — the promise is created in the constructor, not inside the async method.
 - **Async initialisation**: mixins call `this.asyncInitialise(name, promise)` in their constructor; `ApplianceBase.waitAsyncInitialisation()` awaits all tasks and logs progress.
 - **Serialised operations**: use `this.makeSerialised()` / `this.makeSerialisedObject()` to coalesce rapid HomeKit characteristic updates into single API calls.
@@ -139,6 +156,50 @@ Use `this.device.hasScope('Control')` (not `requireControl()`) for conditional l
 - `api-<area>.ts` — API client modules.
 - `*-types.ts` — type definitions (also input to `ts-interface-builder`).
 
+## Extending the plugin
+
+### Adding a new appliance type
+
+A new Home Connect appliance type (`ha.type`) requires changes in **three** places:
+
+1. **Define the class** in the matching `appliance-<category>.ts` (cooking/cleaning/cooling). Compose the capabilities you need as a mixin chain over `ApplianceGeneric` (= `HasPower(ApplianceBase)`), and register any per-appliance keys **synchronously in the constructor** using the helpers the mixins provide (`this.hasMode(...)`, `this.hasEvent(...)`, `this.hasPowerOff(...)`):
+   ```ts
+   export class ApplianceExample extends
+       HasPrograms(
+       HasRemainingTime(
+       HasEvents(
+           ApplianceGeneric)))) {
+
+       constructor(...args: ConstructorParameters<typeof ApplianceGeneric>) {
+           super(...args);
+           this.hasEvent('BSH.Common.Event.ProgramFinished', 'Program Finished');
+       }
+   }
+   ```
+   If several appliances share the same capability set, factor out a non-exported intermediate base class (see `ApplianceLaundry` in `appliance-cleaning.ts`) and have each appliance extend it.
+2. **Register it** in the factory map in `src/platform.ts` (`addRemoveAccessories()`), keyed by the exact `ha.type` string (e.g. `Example: ApplianceExample`). A missing entry logs `Appliance type '<type>' not currently supported` and the appliance is silently ignored.
+3. **Add a UI icon**: the Homebridge UI loads `src/homebridge-ui/public/images/icon-<lowercased-type>.svg` (derived from `appliance.type.toLocaleLowerCase()` in `cards.ts`). Add the matching SVG.
+
+### Adding a new capability mixin
+
+Create `src/has-<capability>.ts` exporting one mixin:
+```ts
+export function HasXxx<TBase extends Constructor<ApplianceBase>>(Base: TBase) {
+    return class HasXxx extends Base {
+        constructor(...args: any[]) {
+            super(...args as ConstructorParameters<TBase>);
+            // Optional: gate on the UI 'features' config, then register async init:
+            if (!this.hasOptionalFeature('Xxx', 'Some Feature')) return;
+            this.asyncInitialise('Xxx', this.initHasXxx());
+        }
+        async initHasXxx(): Promise<void> { /* build services/characteristics, wire device.on() */ }
+    };
+}
+```
+- The **first generic parameter must be named `TBase`** (see the ESLint note above).
+- Register async work with `this.asyncInitialise('Name', this.initHasXxx())` — the promise is created in the constructor, not inside the async method.
+- Build services/characteristics and wire state with the `ApplianceBase` helpers; if the mixin exposes a `hasXxx(...)` helper, appliances call it synchronously in their constructor.
+
 ## Tooling
 
 ### Runtime
@@ -150,15 +211,16 @@ Use `this.device.hasScope('Control')` (not `requireControl()`) for conditional l
 | Command | Purpose |
 |---|---|
 | `npm run build` | Full build: generate type checkers → compile TypeScript → bundle UI → copy static assets |
-| `npm run lint` | ESLint with `--max-warnings=0` (requires build output for type-aware rules) |
+| `npm run lint` | ESLint over `bin/**/*.ts` and `src/**/*.ts` with `--max-warnings=0` (requires build output for type-aware rules) |
 | `npm run test` | Start-up test using **live Home Connect API** (slow; run after static checks pass) |
 | `npm run watch` | nodemon: rebuild and restart Homebridge on source changes |
+| `npm run issue-api-keys` | Audit every `api keys/values` GitHub issue against `src/api-value-types.ts` + the official API docs; summarise outstanding updates (see [Investigating Issues](#investigating-issues)) |
 | `npm run clean` | Remove `dist/` |
 
 ### Build Pipeline (in order)
 1. `build-checkers` — `ts-interface-builder` on `src/*-types.ts` → `src/ti/*-ti.ts`, then `bin/ts-interface-post.ts` generates `src/ti/*.ts` wrappers.
 2. `build-tsc` — `tsc -p ./src` (main plugin) + `tsc -p ./src/homebridge-ui/public/` (UI client).
-3. `build-ui` — `browserify` bundles `dist/homebridge-ui/public/client.js` → `bundle.js`.
+3. `build-ui` — `browserify` (+ `esmify`) bundles `dist/homebridge-ui/public/client.js` → `bundle.js`.
 4. `build-static` — `copyfiles` copies non-TS assets from `src/homebridge-ui/public/` to `dist/`.
 
 ### Key Dependencies
@@ -176,15 +238,28 @@ Two TypeScript compilers are installed:
 
 ESLint uses `typescript-eslint` with `projectService: true` for type-aware rules, overriding its TypeScript dependency to `^6.0.0`.
 
+## Debugging & Local Development
+
+- **Mock appliances (no account needed):** set `"debug": ["Mock Appliances"]` in the plugin config to run against built-in mock appliances (`src/mock/`) instead of the live API. Useful for UI/schema work and local testing without Home Connect credentials.
+- **Credentials:** live testing needs a Home Connect client ID via `HOMECONNECT_CLIENT_PHYSICAL` / `HOMECONNECT_CLIENT_SIMULATOR` (or a `clientid` in the config). `npm run test` spawns Homebridge with `--strict-plugin-resolution` and treats any coloured warning/error output as a failure.
+- **Debug flags** (`"debug": [...]`): `'Mock Appliances'`, `'Log Debug as Info'` (surface debug logs at info level), `'Log Appliance IDs'`, `'Log API Headers'`, `'Log API Bodies'`.
+- **Experimental flags** (`"experimental": [...]`): `'Disconnected as Off'` (treat a disconnected appliance as power off instead of returning HAP errors on reads), `'Quieter Delayed Initialisation'`.
+- **Rate limit:** the Home Connect API allows ~1000 calls/day, so the appliance list only refreshes hourly (`UPDATE_APPLIANCES_DELAY`) and live state is driven by SSE + cached reads. Avoid adding unbounded polling; prefer `device.on(...)` events and `getCached(...)`. Sanctioned polling exists for programs (`device.pollPrograms()`).
+- **Watching:** `npm run watch` rebuilds and restarts Homebridge on source changes.
+
 ## Common Pitfalls
 
 - **`.js` extensions on all imports**: ESM/NodeNext requires `.js` even for `.ts` source files. Missing extensions cause runtime `ERR_MODULE_NOT_FOUND`.
 - **`src/ti/` is auto-generated**: `npm run build` (step 1) regenerates all files under `src/ti/`. Any manual edits are silently overwritten.
-- **`npm run lint` requires a prior build**: type-aware ESLint rules need the compiled output in `dist/`. Running lint on a clean checkout without building first will fail.
+- **`npm run lint` requires a prior build**: type-aware ESLint rules need the compiled output in `dist/`. Running lint on a clean checkout without building first will fail. Lint also covers `bin/**/*.ts`.
 - **`noUncheckedIndexedAccess` is enabled**: array index access (`arr[0]`) and object property access (`obj[key]`) return `T | undefined`. Always guard with a conditional or use `assertIsDefined()` from `utils.ts`.
 - **`npm run test` uses the live Home Connect API**: a 🔴 failure may indicate a cloud/network issue rather than a code bug. Check the log output for context before assuming the code is broken.
 - **`getCached` key collisions**: using the same cache key string for two different operations logs an error and may return stale data. Keys must be unique per operation.
 - **`detached()` for fire-and-forget**: never use bare `void asyncFn()` or `.catch()`; always wrap with `detached(this.log, 'description', asyncFn)()`.
+- **A new appliance type needs three edits**: the class in `appliance-<category>.ts`, a factory-map entry in `src/platform.ts`, and a UI icon. Missing any one of these leaves the appliance unrecognised or iconless.
+- **Mixin `TBase` parameter name**: ESLint exempts a mixin's anonymous return type only when its first generic parameter is named `TBase`. Renaming it reintroduces the explicit-return-type error.
+- **Per-appliance keys are registered synchronously**: call `this.hasMode/hasEvent/...` in the appliance constructor (not inside an async init method) so they're known before initialisation begins.
+- **Don't edit `config.schema.json` to add options**: it's a thin stub; the real schema is generated at runtime by `src/homebridge-ui/schema.ts`. Add config fields in `config-types.ts` (and defaults in `settings.ts`).
 
 ## Quality Gates
 
@@ -201,7 +276,7 @@ npm run test    # Expect: 🟢 Test successful
 
 ## Dosu MCP Server
 
-This project is connected to a [Dosu](https://dosu.dev) MCP server configured in `.amazonq/agents/default.json`:
+This project is connected to a [Dosu](https://dosu.dev) MCP server (configured in `.amazonq/agents/default.json`). Its knowledge base is built from the project **code, Wiki, Issues, Discussions, and useful third-party sources** — so it's a first-class research tool, not just a decision log.
 
 ```json
 "Dosu": {
@@ -210,9 +285,43 @@ This project is connected to a [Dosu](https://dosu.dev) MCP server configured in
 }
 ```
 
-The Dosu MCP tools (`read_knowledge`, `write_knowledge`, etc.) are available in this agent context. Use them to:
-- Look up prior decisions, known gotchas, and non-obvious constraints before starting non-trivial work.
-- Record durable findings after completing work (architectural decisions, API quirks, non-obvious behaviour).
+Tools:
+- `read_knowledge(query, ...)` — **search first.** Before non-trivial work, ask it about prior decisions, conventions, known gotchas, and how a similar problem was resolved. (`repo`/`branch` are usually auto-injected by the client; omit them.)
+- `write_knowledge(content, title?, ...)` — **write back** durable findings after work (architectural decisions, API quirks, non-obvious behaviour).
+- `review_knowledge(action, id, ...)` — manage the review queue / knowledge library.
+- `finalize_session_knowledge(receipt_item_ids)` — finalise session-scoped knowledge at the end of a session.
+- `whoami()` — confirm the connection.
+
+Treat it as "search before, record after": read to ground your approach, write when you learn something that should outlive the session. (A no-result `read_knowledge` just means nothing is stored yet for that query.)
+
+## Investigating Issues
+
+Before doing anything else, **search the Dosu knowledge base** (`read_knowledge`) for prior decisions, known gotchas, and related issues — and record durable findings with `write_knowledge` when you learn something new (see [Dosu MCP Server](#dosu-mcp-server)).
+
+### Routing an issue
+Use `.github/prompts/issue-quality-guidance.md` as the source of truth for where to point reporters:
+- **🐞 Bug** → must use the Bug Report template (label `bug`); it collects version, logs, and device details. Refile if the template wasn't used; request the missing fields if it was incomplete.
+- **🚧 Feature request** → Feature Request template (label `enhancement`).
+- **🚫 API unexpected values** → label `api keys/values`; only ever raised from the plugin's own log, never manually for other issues.
+- **💬 General questions / early-stage ideas** → Discussions.
+- **Support unlikely to need a code change** → suggest asking [Dosu](https://github.dosu.com/thoukydides/homebridge-homeconnect) (free account).
+- **Home Connect authorisation problems, or requests for new programs/options** → the plugin is bounded by the Home Connect API; point to the [Home Connect developer team](https://developer.home-connect.com/support/contact).
+- **HOOBS-specific** → this is not a HOOBS plugin; redirect to [HOOBS support](https://support.hoobs.org/ticket) unless it also reproduces on vanilla Homebridge.
+
+### Unrecognised API keys/values (the main source of new feature work)
+The official Home Connect API documentation is incomplete. When the plugin sees a key or value it doesn't understand, `src/api-value.log.ts` tags it `(unrecognised)` and — once enough context is known — logs a ready-made report with a link to the [issue template](https://github.com/thoukydides/homebridge-homeconnect/issues/new?template=key_value.yml) (label `api keys/values`). Most such values are simply added to `src/api-value-types.ts`; some reveal new functionality that can be mapped to HomeKit.
+
+To see what still needs adding to the type definitions, run the audit tool locally:
+```bash
+GITHUB_TOKEN=... npm run issue-api-keys   # batch mode: checks all 'api keys/values' issues
+```
+It compares every `api keys/values` issue against the current `src/api-value-types.ts` and the official API docs, then summarises outstanding updates (split into "documented in API docs" vs "undocumented"). Known caveat: it currently reports one false positive for `SpinSpeed` (an API idiosyncrasy) — ignore that single result.
+
+### What to ask a reporter for
+- The **plugin version** and full **log output** (from their Homebridge install, or a clean `npm run test` startup).
+- The **appliance type/brand/model** (`ha.type`) and, ideally, its `haId`.
+- For API issues: the exact `(unrecognised)` report block from the log (key, value, and appliance).
+- Ask them to confirm it reproduces on a **vanilla Homebridge** setup if they're on HOOBS.
 
 ## Release Process
 
