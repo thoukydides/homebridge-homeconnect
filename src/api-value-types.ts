@@ -868,14 +868,16 @@ export interface OptionValues {
     'BSH.Common.Option.BaseProgram'?:                                               ProgramKey; // (undocumented)
     'BSH.Common.Option.CurrentStepRemainingTime'?:                                  number; // (undocumented)
     'BSH.Common.Option.Duration'?:                                                  number;
-    'BSH.Common.Option.ElapsedProgramTime.AutoCounting'?:                           boolean; // (undocumented)
+    'BSH.Common.Option.ElapsedProgramTime.AutoCounting'?:                           boolean;
+    'BSH.Common.Option.ElapsedProgramTime.AutoCountingDeltaPerSecond'?:             number;
     'BSH.Common.Option.ElapsedProgramTime'?:                                        number;
     'BSH.Common.Option.EnergyForecast'?:                                            number; // (undocumented)
     'BSH.Common.Option.EstimatedTotalProgramTime'?:                                 number;
     'BSH.Common.Option.FinishInRelative'?:                                          number;
     'BSH.Common.Option.ProgramName'?:                                               string; // (undocumented)
     'BSH.Common.Option.ProgramProgress'?:                                           number;
-    'BSH.Common.Option.RemainingProgramTime.AutoCounting'?:                         boolean; // (undocumented)
+    'BSH.Common.Option.RemainingProgramTime.AutoCounting'?:                         boolean;
+    'BSH.Common.Option.RemainingProgramTime.AutoCountingDeltaPerSecond'?:           number;
     'BSH.Common.Option.RemainingProgramTime'?:                                      number;
     'BSH.Common.Option.RemainingProgramTimeEstimationState'?:                       EstimationState; // (undocumented)
     'BSH.Common.Option.RemainingProgramTimeIsEstimated'?:                           boolean;
