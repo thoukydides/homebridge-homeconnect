@@ -4,6 +4,7 @@
 /RELEASE_HEAD.md
 /src
 /tsconfig.json
+AGENTS.md
 .*
 *~
 [#]*[#]
